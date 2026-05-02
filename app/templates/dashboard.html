@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Dashboard</p>
+    <h1>{{ current_user["name"] }}'s family tree</h1>
+    <p>Family code: <strong>{{ family_code }}</strong></p>
+  </div>
+  <a class="button" href="{{ url_for('families', family_code=family_code) }}">Share / join link</a>
+</section>
+
+<section class="tree-toolbar">
+  <button type="button" data-zoom="in">+</button>
+  <button type="button" data-zoom="out">-</button>
+  <button type="button" data-reset>Reset</button>
+  <span>Scroll vertically by level. Wide sibling rows scroll horizontally. Click any profile card to open details.</span>
+</section>
+
+<section class="tree-levels" id="treeViewport">
+  <div id="treeCanvas">
+    {% for level in layout["levels"] %}
+      <section class="generation-tile">
+        <div class="generation-label">{{ level["label"] }}</div>
+        <div class="generation-scroll">
+          {% for person in level["people"] %}
+            <a class="tree-node {% if person['id'] == current_user['id'] %}is-focus{% endif %} {% if person['life_status'] == 'deceased' %}deceased{% endif %} {% if person['member_type'] == 'secondary' %}secondary-member{% endif %}" href="{{ url_for('profile', person_id=person['id']) }}">
+              <img src="{{ url_for('avatar', name=person['name']) }}" alt="">
+              <span>{{ person["name"] }}</span>
+              {% if person['id'] == current_user['id'] %}<small>You</small>{% endif %}
+              {% if person['member_type'] == 'secondary' %}<small>Primary: {{ person["family_code"] }}</small>{% endif %}
+            </a>
+          {% endfor %}
+        </div>
+      </section>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="content-grid">
+  <div class="panel">
+    <h2>Family codes</h2>
+    <div class="list">
+      {% for membership in current_memberships %}
+        <div class="list-row">
+          <strong>{{ membership["family_code"] }}</strong>
+          <span>{{ membership["member_type"]|title }} family</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Share this family</h2>
+    <p class="muted">Give relatives this family code: <strong>{{ family_code }}</strong></p>
+    <p class="muted">Join link: {{ url_for('families', family_code=family_code, _external=True) }}</p>
+  </div>
+</section>
+<script src="{{ url_for('static', filename='tree.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Search</p>
+    <h1>Find family members</h1>
+    <p>Name search is flexible. Phone search is exact 10 digit only. Face search is reserved for phase 2.</p>
+  </div>
+</section>
+
+<form class="panel search-bar" method="post">
+  <select name="search_type">
+    <option value="name">Name</option>
+    <option value="phone">Exact phone</option>
+  </select>
+  <input required name="term" placeholder="Search by name or full phone number">
+  <button class="primary" type="submit">Search</button>
+</form>
+
+<section class="cards-grid">
+  {% for person in results %}
+    <article class="result-card">
+      <img class="{% if person['life_status'] == 'deceased' %}deceased-ring{% endif %}" src="{{ url_for('avatar', name=person['name']) }}" alt="">
+      <h2>{{ person["name"] }}</h2>
+      <p>{{ person["city"] or "City not added" }}</p>
+      <p>Father: {{ person["father_name"] }}</p>
+      <div class="card-actions">
+        <a class="button" href="{{ url_for('profile', person_id=person['id']) }}">View</a>
+        {% if person["id"] != current_user["id"] %}
+          <form method="post" action="{{ url_for('report_duplicate') }}">
+            <input type="hidden" name="person_a_id" value="{{ current_user['id'] }}">
+            <input type="hidden" name="person_b_id" value="{{ person['id'] }}">
+            <button type="submit">Report duplicate</button>
+          </form>
+        {% endif %}
+      </div>
+    </article>
+  {% else %}
+    {% if searched %}<p class="muted">No matching profiles found.</p>{% endif %}
+  {% endfor %}
+</section>
+{% endblock %}

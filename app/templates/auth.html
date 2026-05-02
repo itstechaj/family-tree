@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="auth-shell">
+  <div class="auth-copy">
+    <p class="eyebrow">Open-source family graph</p>
+    <h1>{{ "Welcome back" if mode == "login" else "Create your family account" }}</h1>
+    <p>Simple Hindi/English-ready MVP for verified profiles, readable tree exploration, privacy-aware search, approvals, and duplicate reports.</p>
+    <div class="demo-box">
+      <strong>Demo admin</strong>
+      <span>Mobile: 7777777777</span>
+      <span>Password: Admin@123</span>
+      <strong>Normal user stress test</strong>
+      <span>Mobile: 8888888888</span>
+      <span>Password: Demo@123</span>
+    </div>
+  </div>
+
+  <form class="panel auth-form" method="post">
+    <div class="form-head">
+      <h2>{{ "Login" if mode == "login" else "Sign up" }}</h2>
+      <a href="{{ url_for('signup') if mode == 'login' else url_for('login') }}">
+        {{ "Need an account?" if mode == "login" else "Already registered?" }}
+      </a>
+    </div>
+
+    {% if mode == "signup" %}
+      <label>Name<input required name="name" placeholder="Full name"></label>
+      <div class="grid-2">
+        <label>Father name<input required name="father_name"></label>
+        <label>Mother name<input name="mother_name"></label>
+      </div>
+      <div class="grid-2">
+        <label>Date of birth<input required type="date" name="dob"></label>
+        <label>Gender
+          <select required name="gender">
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+      </div>
+      <label>Family code<input name="family_code" placeholder="Optional invite/family code"></label>
+      <div class="grid-2">
+        <label>City<input name="city"></label>
+        <label>Occupation<input name="occupation"></label>
+      </div>
+      <label>Address<input name="address"></label>
+      <div class="grid-2">
+        <label>Education<input name="education"></label>
+        <label>Social link<input name="social_link"></label>
+      </div>
+      <label>Other link<input name="other_link"></label>
+    {% endif %}
+
+    <label>Mobile number<input required name="mobile" maxlength="10" placeholder="10 digit mobile"></label>
+    <label>Password<input required type="password" name="password"></label>
+    <button class="primary" type="submit">{{ "Login" if mode == "login" else "Create account" }}</button>
+  </form>
+</section>
+{% endblock %}

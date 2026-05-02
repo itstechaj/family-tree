@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Family Tree</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="{{ url_for('admin') if current_user and current_user['is_admin'] else (url_for('dashboard') if current_user else url_for('login')) }}">
+        <span class="brand-mark">FT</span>
+        <span>Family Tree</span>
+      </a>
+      {% if current_user %}
+        <nav class="nav">
+          {% if current_user['is_admin'] %}
+            <a href="{{ url_for('admin') }}">Admin</a>
+          {% else %}
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('families') }}">Family Search</a>
+            <a href="{{ url_for('search') }}">People Search</a>
+            <a href="{{ url_for('faq') }}">FAQ</a>
+            <a href="{{ url_for('my_profile') }}">Profile</a>
+          {% endif %}
+          <a href="{{ url_for('logout') }}">Logout</a>
+        </nav>
+      {% endif %}
+    </header>
+    <main>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <section class="flash-wrap">
+            {% for category, message in messages %}
+              <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+          </section>
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>

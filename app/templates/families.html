@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Family Search</p>
+    <h1>Find and join a family tree</h1>
+    <p>Enter a family code, view the tree, then request to add yourself as a primary or secondary member.</p>
+  </div>
+</section>
+
+<form class="panel search-bar" method="get">
+  <input required name="family_code" value="{{ family_code }}" placeholder="Enter family code, e.g. MAP-DEMO-10">
+  <button class="primary" type="submit">View family tree</button>
+</form>
+
+{% if family and layout %}
+  <section class="page-head compact-head">
+    <div>
+      <p class="eyebrow">Family Code</p>
+      <h1>{{ family["code"] }}</h1>
+      <p>Share link: {{ url_for('families', family_code=family['code'], _external=True) }}</p>
+    </div>
+    {% if pending_request %}
+      <span class="pill">Request pending</span>
+    {% elif existing_membership %}
+      <span class="pill">Already a {{ existing_membership["member_type"] }} member</span>
+    {% endif %}
+  </section>
+
+  <section class="tree-levels join-tree">
+    {% for level in layout["levels"] %}
+      <section class="generation-tile">
+        <div class="generation-label">{{ level["label"] }}</div>
+        <div class="generation-scroll">
+          {% for person in level["people"] %}
+            <article class="tree-node {% if person['life_status'] == 'deceased' %}deceased{% endif %} {% if person['member_type'] == 'secondary' %}secondary-member{% endif %}">
+              <a href="{{ url_for('profile', person_id=person['id']) }}">
+                <img src="{{ url_for('avatar', name=person['name']) }}" alt="">
+                <span>{{ person["name"] }}</span>
+                {% if person['member_type'] == 'secondary' %}<small>Primary: {{ person["family_code"] }}</small>{% endif %}
+              </a>
+              {% if person["id"] != current_user["id"] and not pending_request and not existing_membership %}
+                <form method="post" action="{{ url_for('join_family') }}" class="join-form">
+                  <input type="hidden" name="family_code" value="{{ family['code'] }}">
+                  <input type="hidden" name="anchor_person_id" value="{{ person['id'] }}">
+                  <select name="member_type">
+                    <option value="secondary">Secondary</option>
+                    {% if not current_memberships|selectattr("member_type", "equalto", "primary")|list %}
+                      <option value="primary">Primary</option>
+                    {% endif %}
+                  </select>
+                  <input name="request_comment" placeholder="Relation note">
+                  <button type="submit">+</button>
+                </form>
+              {% endif %}
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+    {% endfor %}
+  </section>
+{% endif %}
+{% endblock %}

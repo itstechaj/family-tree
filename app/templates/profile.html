@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="profile-layout">
+  <aside class="profile-card panel">
+    <img class="{% if person['life_status'] == 'deceased' %}deceased-ring{% endif %}" src="{{ url_for('avatar', name=person['name']) }}" alt="">
+    <h1>{{ person["name"] }}</h1>
+    <p>{{ person["city"] or "City not added" }}</p>
+    <span class="pill">{{ "Connected family" if full else "Public view" }}</span>
+  </aside>
+  <section class="panel">
+    <div class="section-title">
+      <h2>Profile</h2>
+      {% if person["id"] == current_user["id"] %}
+        <a class="button" href="{{ url_for('edit_profile') }}">Edit details</a>
+      {% endif %}
+    </div>
+    <div class="detail-grid">
+      <span>Father</span><strong>{{ person["father_name"] }}</strong>
+      <span>Mother</span><strong>{{ person["mother_name"] or "Not added" }}</strong>
+      <span>Gender</span><strong>{{ person["gender"]|title }}</strong>
+      <span>Living status</span><strong>{{ person["life_status"]|title }}</strong>
+      {% if full %}
+        <span>Date of birth</span><strong>{{ person["dob"] }}</strong>
+        <span>Mobile</span><strong>{{ person["mobile"] or "Not available" }}</strong>
+        <span>Family codes</span>
+        <strong>
+          {% for membership in current_memberships if person["id"] == current_user["id"] %}
+            {{ membership["family_code"] }} ({{ membership["member_type"] }}){% if not loop.last %}, {% endif %}
+          {% else %}
+            {{ person["family_code"] }} (primary)
+          {% endfor %}
+        </strong>
+        <span>Address</span><strong>{{ person["address"] or "Not added" }}</strong>
+        <span>Education</span><strong>{{ person["education"] or "Not added" }}</strong>
+        <span>Occupation</span><strong>{{ person["occupation"] or "Not added" }}</strong>
+        <span>Social link</span><strong>{{ person["social_link"] or "Not added" }}</strong>
+        <span>Other link</span><strong>{{ person["other_link"] or "Not added" }}</strong>
+      {% endif %}
+    </div>
+  </section>
+</section>
+{% endblock %}

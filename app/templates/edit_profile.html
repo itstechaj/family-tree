@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Profile</p>
+    <h1>Edit your details</h1>
+    <p>These fields power your family profile and privacy-aware search cards.</p>
+  </div>
+  <a class="button" href="{{ url_for('my_profile') }}">Back to profile</a>
+</section>
+
+<form class="panel edit-form" method="post">
+  <div class="grid-2">
+    <label>Name<input required name="name" value="{{ person['name'] }}"></label>
+    <label>Mobile number<input required maxlength="10" name="mobile" value="{{ person['mobile'] or '' }}"></label>
+  </div>
+  <div class="grid-2">
+    <label>Father name<input required name="father_name" value="{{ person['father_name'] }}"></label>
+    <label>Mother name<input name="mother_name" value="{{ person['mother_name'] or '' }}"></label>
+  </div>
+  <div class="grid-2">
+    <label>Date of birth<input required type="date" name="dob" value="{{ person['dob'] }}"></label>
+    <label>Gender
+      <select required name="gender">
+        <option value="male" {% if person['gender'] == 'male' %}selected{% endif %}>Male</option>
+        <option value="female" {% if person['gender'] == 'female' %}selected{% endif %}>Female</option>
+        <option value="other" {% if person['gender'] == 'other' %}selected{% endif %}>Other</option>
+      </select>
+    </label>
+  </div>
+  <div class="grid-2">
+    <label>Living status
+      <select required name="life_status">
+        <option value="living" {% if person['life_status'] == 'living' %}selected{% endif %}>Living</option>
+        <option value="deceased" {% if person['life_status'] == 'deceased' %}selected{% endif %}>Deceased</option>
+      </select>
+    </label>
+    <label>City<input name="city" value="{{ person['city'] or '' }}"></label>
+  </div>
+  <label>Address<input name="address" value="{{ person['address'] or '' }}"></label>
+  <div class="grid-2">
+    <label>Education<input name="education" value="{{ person['education'] or '' }}"></label>
+    <label>Occupation<input name="occupation" value="{{ person['occupation'] or '' }}"></label>
+  </div>
+  <div class="grid-2">
+    <label>Social link<input name="social_link" value="{{ person['social_link'] or '' }}"></label>
+    <label>Other link<input name="other_link" value="{{ person['other_link'] or '' }}"></label>
+  </div>
+  <button class="primary" type="submit">Save profile</button>
+</form>
+{% endblock %}

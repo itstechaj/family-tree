@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Admin Workspace</p>
+    <h1>Family operations</h1>
+    <p>Admins are separate from family trees and only manage approvals, families, and nodes.</p>
+  </div>
+</section>
+
+<section class="content-grid">
+  <div class="panel">
+    <h2>Pending join approvals</h2>
+    <div class="list">
+      {% for item in pending_members %}
+        <div class="admin-request">
+          <div class="detail-grid">
+            <span>Name</span><strong><a href="{{ url_for('profile', person_id=item['person_id']) }}">{{ item["name"] }}</a></strong>
+            <span>Mobile</span><strong>{{ item["mobile"] or "Not available" }}</strong>
+            <span>Family</span><strong>{{ item["family_code"] }}</strong>
+            <span>Type</span><strong>{{ item["member_type"]|title }}</strong>
+            <span>Anchor</span><strong>{{ item["anchor_name"] or "Not selected" }}</strong>
+            <span>Father</span><strong>{{ item["father_name"] }}</strong>
+            <span>DOB</span><strong>{{ item["dob"] }}</strong>
+            <span>Note</span><strong>{{ item["request_comment"] or "No note" }}</strong>
+          </div>
+          <div class="admin-actions">
+            <form method="post">
+              <input type="hidden" name="action" value="approve_member">
+              <input type="hidden" name="request_id" value="{{ item['id'] }}">
+              <input required name="admin_comment" placeholder="Approval comment">
+              <button class="primary" type="submit">Approve</button>
+            </form>
+            <form method="post">
+              <input type="hidden" name="action" value="deny_member">
+              <input type="hidden" name="request_id" value="{{ item['id'] }}">
+              <input required name="admin_comment" placeholder="Deny reason">
+              <button type="submit">Deny</button>
+            </form>
+          </div>
+        </div>
+      {% else %}
+        <p class="muted">No pending join requests.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Create family</h2>
+    <form method="post" class="stack-form">
+      <input type="hidden" name="action" value="create_family">
+      <label>Family code<input required name="family_code" placeholder="FAMILY-123"></label>
+      <label>Family name<input required name="family_name" placeholder="Kumar Family"></label>
+      <button class="primary" type="submit">Create family</button>
+    </form>
+  </div>
+</section>
+
+<section class="content-grid">
+  <div class="panel">
+    <h2>Families</h2>
+    <div class="list">
+      {% for family in families %}
+        <div class="list-row">
+          <div>
+            <strong>{{ family["code"] }}</strong>
+            <span>{{ family["name"] }} - {{ family["status"] }}</span>
+          </div>
+          {% if family["status"] == "active" %}
+            <form method="post">
+              <input type="hidden" name="action" value="delete_family">
+              <input type="hidden" name="family_code" value="{{ family['code'] }}">
+              <button type="submit">Delete family</button>
+            </form>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Delete node</h2>
+    <form method="post" class="stack-form">
+      <input type="hidden" name="action" value="delete_node">
+      <label>Person
+        <select name="person_id">
+          {% for person in people %}
+            <option value="{{ person['id'] }}">{{ person["name"] }} - {{ person["mobile"] or person["family_code"] }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit">Delete node</button>
+    </form>
+  </div>
+</section>
+
+<section class="content-grid">
+  <div class="panel">
+    <h2>Relationship approvals</h2>
+    <div class="list">
+      {% for item in pending %}
+        <div class="list-row">
+          <div>
+            <strong>{{ item["person_name"] }}</strong>
+            <span>{{ item["relation"] }} of {{ item["relative_name"] }}</span>
+          </div>
+          <form method="post">
+            <input type="hidden" name="action" value="approve_relationship">
+            <input type="hidden" name="relationship_id" value="{{ item['id'] }}">
+            <button class="primary" type="submit">Approve</button>
+          </form>
+        </div>
+      {% else %}
+        <p class="muted">No pending relationship approvals.</p>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Duplicate reports</h2>
+    <div class="list">
+      {% for report in reports %}
+        <div class="list-row">
+          <div>
+            <strong>{{ report["person_a"] }} / {{ report["person_b"] }}</strong>
+            <span>{{ report["reason"] }} by {{ report["reporter"] }} - {{ report["status"] }}</span>
+          </div>
+          {% if report["status"] == "open" %}
+            <form method="post">
+              <input type="hidden" name="action" value="close_duplicate">
+              <input type="hidden" name="report_id" value="{{ report['id'] }}">
+              <button type="submit">Close</button>
+            </form>
+          {% endif %}
+        </div>
+      {% else %}
+        <p class="muted">No duplicate reports.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
